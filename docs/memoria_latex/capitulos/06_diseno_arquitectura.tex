@@ -116,6 +116,8 @@ POST & \code{/admin/porra/evaluate} & Rol \code{ADMIN} & Sincronización oficial
 
 La interfaz adopta una estética inspirada en las consolas de muro de boxes y cronometraje oficial de retransmisión. Se descartaron de forma deliberada los degradados llamativos, las sombras difusas pronunciadas y los iconos informales en favor de paneles de fondo carbono (\texttt{\#0B0B0D}) y asfalto (\texttt{\#121316}) separados por bordes técnicos de 1\,px (\texttt{\#262629}), radios mínimos y alineación vertical milimétrica mediante \texttt{JetBrains Mono} con \texttt{font-variant-numeric: tabular-nums}. La Tabla~\ref{tab:paleta} resume los colores semánticos aplicados.
 
+Asimismo, la cabecera principal (\texttt{TopBar}) sigue un comportamiento adaptativo reactivo al desplazamiento vertical: en la parte superior de la página presenta un formato ampliado que da protagonismo visual al Gran Premio en curso o al próximo evento del calendario (nombre del circuito, ronda, horario local en \texttt{Europe/Madrid} y cuenta atrás en vivo); al descender hacia las tablas y gráficas, se compacta de manera animada a una barra estrecha de una sola línea para maximizar el área útil de análisis.
+
 \begin{table}[htbp]
 \centering
 \caption{Tokens cromáticos técnicos utilizados en la interfaz de PitWall.}

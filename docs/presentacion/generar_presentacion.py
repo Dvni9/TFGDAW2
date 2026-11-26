@@ -570,13 +570,13 @@ Ante un error 429 o timeout, sirve la última copia persistida marcada como stal
     s8 = prs.slides.add_slide(blank)
     add_chrome(s8, "08 // DISEÑO UI/UX", "Estética técnica de muro de boxes con alineación tabular", 8)
 
-    u1 = add_card(s8, Inches(0.6), Inches(1.70), Inches(5.9), Inches(2.15), "GEOMETRÍA", "Carbono y bordes de 1 px", [
-        "Fondos #0B0B0D y #121316.",
-        "Cero emojis y cero sombras decorativas."
+    u1 = add_card(s8, Inches(0.6), Inches(1.70), Inches(5.9), Inches(2.15), "GEOMETRÍA Y CABECERA", "Muro técnico reactivo al scroll", [
+        "Fondos #0B0B0D y #121316 con bordes de 1 px.",
+        "Cabecera GP ampliada que se compacta al hacer scroll."
     ], accent=C_RED)
     u2 = add_card(s8, Inches(6.83), Inches(1.70), Inches(5.9), Inches(2.15), "LECTURA", "tabular-nums y WCAG AA", [
         "JetBrains Mono en tiempos y deltas.",
-        "Foco visible, ARIA y drawer móvil."
+        "Foco visible, ARIA y prefers-reduced-motion."
     ], accent=C_GREEN)
 
     swatches = add_rect(s8, Inches(0.6), Inches(4.20), Inches(12.133), Inches(2.4), fill=C_PANEL, border=C_BORDER)
@@ -604,6 +604,7 @@ Ante un error 429 o timeout, sirve la última copia persistida marcada como stal
 Tiempo estimado: 1 minuto.
 El sistema visual evita el aspecto genérico de tarjetas con degradados y sombras para priorizar densidad informativa.
 Todos los valores numéricos usan tipografía monoespaciada con tabular-nums, manteniendo alineadas las milésimas al comparar tiempos.
+La cabecera superior destaca en grande el Gran Premio en curso o próximo evento al entrar y se compacta de forma animada con histéresis al hacer scroll para liberar espacio a las gráficas y tablas.
 Además, el código de color sigue la convención oficial de cronometraje FIA junto con bandas laterales de 3 píxeles por escudería y navegación accesible bajo pautas WCAG 2.1 AA.
 """)
     apply_ooxml_effects(s8, [u1, u2, swatches.shape_id])
