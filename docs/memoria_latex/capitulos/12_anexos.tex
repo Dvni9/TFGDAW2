@@ -1,0 +1,64 @@
+\appendix
+
+\chapter{Manual breve de instalación y uso}
+
+\section{Puesta en marcha en entorno local}
+
+\subsection{Requisitos previos}
+\begin{itemize}
+  \item Node.js 20 LTS o superior (verificado en v24.14.0) y npm.
+  \item Docker Desktop o Docker Engine con Compose v2 (opcional para ejecución con PostgreSQL).
+\end{itemize}
+
+\subsection{Arranque directo sin Docker (SQLite automático)}
+\begin{lstlisting}[language=bash, caption={Comandos de arranque en desarrollo local.}]
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+
+# En otra terminal:
+cd frontend
+npm install
+npm run dev
+\end{lstlisting}
+
+La interfaz web queda accesible en \code{http://localhost:5173}, el estado de salud en \code{http://localhost:4000/api/health} y la documentación interactiva OpenAPI en \code{http://localhost:4000/api/docs}.
+
+\subsection{Ejecución de pruebas y compilación}
+\begin{lstlisting}[language=bash, caption={Ejecución de batería Vitest y compilación Vite.}]
+cd backend && npm test
+cd ../frontend && npm run build
+\end{lstlisting}
+
+\section{Manual resumido de usuario}
+
+\begin{enumerate}
+  \item \textbf{Selector de temporada y cabecera:} desde la barra superior se selecciona el año (\texttt{2026}, \texttt{2025}, \texttt{2024}) y se visualiza la cuenta atrás hasta el próximo Gran Premio en horario \texttt{Europe/Madrid}.
+  \item \textbf{Mi Paddock:} los usuarios autenticados pueden marcar estrellas en las tablas WDC/WCC para fijar pilotos o escuderías, reordenar la prioridad de sus pilotos con las flechas y consultar la evolución del mundial.
+  \item \textbf{Telemetría H2H:} tras elegir tipo de sesión, Gran Premio y dos pilotos, la gráfica muestra el ritmo vuelta a vuelta (con filtro de vueltas limpias), la tabla de sectores S1/S2/S3, los stints con degradación, el clima y los botones de exportación a CSV/PDF y guardado con notas.
+  \item \textbf{Pit-Stops y Porra:} permite registrar o actualizar el pronóstico de podio y vuelta rápida hasta el inicio de la clasificación, además de revisar el ranking global y las paradas más rápidas del GP.
+  \item \textbf{Cuenta y Administración:} desde \textit{Cuenta y Análisis} se editan los datos personales, comparativas guardadas y porras; las cuentas \texttt{ADMIN} disponen de la vista \textit{Administración} para gestionar usuarios, evaluar rondas de la porra, purgar caché y revisar \texttt{audit\_logs}.
+\end{enumerate}
+
+\section{Cuentas iniciales del entorno de desarrollo}
+
+En desarrollo local (\texttt{AUTO\_SEED=true}), la semilla \texttt{database/seed.sql} crea cinco cuentas con contraseña unificada \texttt{PitWall2026!} recogidas en la Tabla~\ref{tab:cuentas-seed}. En producción (\texttt{AUTO\_SEED=false}) estas cuentas no se crean.
+
+\begin{table}[H]
+\centering
+\caption{Cuentas precargadas en el entorno de desarrollo.}
+\label{tab:cuentas-seed}
+\small
+\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\toprule
+\textbf{Nombre} & \textbf{Correo electrónico} & \textbf{Rol} & \textbf{Estado} \\
+\midrule
+Daniel San Miguel López & \texttt{danielsanmiguel@educa.jcyl.es} & \texttt{ADMIN} & Activa \\
+Carlos Morales Gómez & \texttt{carlos.morales@pitwall.es} & \texttt{USER} & Activa \\
+Elena Vega Romero & \texttt{elena.vega@pitwall.es} & \texttt{USER} & Activa \\
+Marcos Rivas Quintana & \texttt{marcos.rivas@pitwall.es} & \texttt{USER} & Activa \\
+Lucía Serrano Benítez & \texttt{lucia.serrano@pitwall.es} & \texttt{USER} & Desactivada \\
+\bottomrule
+\end{tabularx}
+\end{table}

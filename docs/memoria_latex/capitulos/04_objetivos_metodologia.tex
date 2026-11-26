@@ -1,0 +1,31 @@
+\chapter{Objetivos y metodología}
+
+\section{Objetivo general}
+
+Diseñar, implementar, verificar y documentar una plataforma web integral (\textbf{PitWall}) capaz de combinar fuentes públicas heterogéneas de Fórmula 1 con una base de datos relacional propia, ofreciendo análisis comparativo de telemetría, seguimiento personalizado y gestión segura de usuarios en condiciones reales de despliegue en internet.
+
+\section{Objetivos específicos}
+
+El objetivo general se desglosa en ocho objetivos específicos medibles:
+
+\begin{enumerate}[label=\textbf{OE-\arabic*:}, leftmargin=2.2cm]
+  \item Diseñar e implementar un modelo de datos relacional normalizado hasta tercera forma normal (3FN) con integridad referencial e índices en PostgreSQL 16, dotado de respaldo automático en SQLite para entornos locales sin contenedores.
+  \item Integrar de forma conjunta los servicios REST de \textbf{Jolpica-F1} y \textbf{OpenF1}, unificando identificadores y aplicando un sistema de caché persistente de dos niveles con tolerancia a caídas externas.
+  \item Desarrollar una API REST segura sobre Node.js y Express con validación estricta de entradas mediante Zod, autenticación JWT (cookie \texttt{HttpOnly} y cabecera Bearer), control de acceso por roles (\texttt{USER} y \texttt{ADMIN}), limitación de tasa (\textit{rate limiting}) y cabeceras HTTP endurecidas.
+  \item Implementar un módulo comparador de telemetría cara a cara con filtrado de anomalías y vueltas neutralizadas, desglose de sectores según código cronométrico FIA, cálculo de degradación por stint, meteorología y exportación de informes en CSV y PDF.
+  \item Construir una porra de podios y vuelta rápida con bloqueo horario automático vinculado al calendario oficial, validación de duplicados y evaluación automatizada desde el panel de administración.
+  \item Diseñar una interfaz web responsiva y accesible bajo pautas WCAG 2.1 AA con estética técnica de muro de ingeniería, tipografía monoespaciada tabular y cero dependencias de relleno artificial.
+  \item Verificar el sistema mediante una batería de pruebas automatizadas unitarias y de integración, además de documentar todos los endpoints bajo la especificación OpenAPI 3.0.
+  \item Preparar la infraestructura de producción mediante Docker Compose, imágenes multi-etapa con usuarios no privilegiados, proxy inverso Nginx con TLS y una guía de despliegue reproducible.
+\end{enumerate}
+
+\section{Metodología de trabajo}
+
+Para un proyecto individual de 90 horas se adoptó un enfoque iterativo e incremental organizado en cuatro fases alineadas con el control de versiones en Git:
+
+\begin{itemize}
+  \item \textbf{Iteración 1 --- Análisis, modelo de datos y núcleo API:} estudio de contratos JSON reales de OpenF1 y Jolpica-F1, diseño del esquema SQL, implementación del conector dual PostgreSQL/SQLite y construcción del motor de caché y servicios base.
+  \item \textbf{Iteración 2 --- Seguridad, lógica de negocio y pruebas:} incorporación de esquemas Zod, cookies \texttt{HttpOnly}, RBAC, cálculo de degradación, motor de puntuación de la porra, exportación PDF/CSV, documentación OpenAPI y redacción de las pruebas con Vitest y Supertest.
+  \item \textbf{Iteración 3 --- Interfaz de usuario y accesibilidad:} refactorización completa del cliente React bajo el sistema visual técnico, integración con las APIs propias, gestión de estados de carga/error y verificación de accesibilidad y diseño adaptable.
+  \item \textbf{Iteración 4 --- Endurecimiento, despliegue y documentación:} creación de los contenedores Docker de producción, configuración Nginx con cabeceras de seguridad y TLS, guía \texttt{DEPLOY.md} y redacción de la memoria y presentación.
+\end{itemize}

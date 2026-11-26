@@ -1,0 +1,42 @@
+\chapter{Estado del arte}
+
+\section{Análisis de plataformas y herramientas existentes}
+
+Antes de definir la arquitectura definitiva de PitWall se evaluaron cinco referencias representativas del ecosistema de análisis y seguimiento de Fórmula 1:
+
+\begin{itemize}
+  \item \textbf{F1TV Live Timing:} servicio oficial de suscripción de Formula One Management. Ofrece cronometraje en directo, mapa de pista y cámaras a bordo, pero es un producto cerrado bajo pago sin capacidad de exportación de informes, sin comparativas guardadas personalizadas ni acceso programático abierto.
+  \item \textbf{FastF1:} librería de código abierto en Python para análisis científico de telemetría \cite{fastf1_docs}. Destaca por la profundidad de sus canales de telemetría, aunque exige ejecución local en Python o cuadernos Jupyter y carece de interfaz web multiusuario, autenticación o gestión de favoritos.
+  \item \textbf{Pitwall.app / TracingInsights:} portales web de consulta histórica y resúmenes de carrera. Facilitan estadísticas agregadas, pero no permiten al usuario guardar análisis con anotaciones propias, reordenar su panel de seguimiento ni competir en una porra integrada con reglas configurables.
+  \item \textbf{Jolpica-F1 / Ergast API:} servicio REST de referencia para clasificaciones, calendarios y resultados oficiales \cite{jolpica_docs}. Actúa exclusivamente como fuente de datos crudos sin interfaz gráfica ni métricas detalladas por vuelta o neumático.
+  \item \textbf{F1 Fantasy:} plataforma oficial de competición entre aficionados centrada en presupuestos de pilotos y escuderías. Carece por completo de herramientas de análisis de ritmo, sectores, degradación o climatología.
+\end{itemize}
+
+\section{Comparativa funcional}
+
+La Tabla~\ref{tab:estado-arte} resume las capacidades de las soluciones analizadas frente a la propuesta de PitWall.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparativa entre soluciones existentes en el ecosistema de Fórmula 1 y PitWall.}
+\label{tab:estado-arte}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X cccccc @{}}
+\toprule
+\textbf{Capacidad} & \textbf{F1TV} & \textbf{FastF1} & \textbf{Pitwall.app} & \textbf{Jolpica} & \textbf{F1 Fantasy} & \textbf{PitWall} \\
+\midrule
+Acceso web gratuito y abierto & No & No (CLI/Py) & Sí & Solo API & Sí & \textbf{Sí} \\
+Clasificación y calendario oficial & Sí & Parcial & Sí & Sí & Parcial & \textbf{Sí} \\
+Comparativa H2H y degradación & Parcial & Sí & Parcial & No & No & \textbf{Sí} \\
+Seguimiento personalizado persistente & No & No & No & No & Parcial & \textbf{Sí} \\
+Anotaciones y exportación CSV/PDF & No & Manual & No & No & No & \textbf{Sí} \\
+Porra de podios con cierre horario & No & No & No & No & Distinta & \textbf{Sí} \\
+Caché persistente anti-fallos & N/A & Disco local & Desconocido & N/A & N/A & \textbf{Sí} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Valor diferencial de PitWall}
+
+Como se observa en la Tabla~\ref{tab:estado-arte}, ninguna de las alternativas gratuitas combina en una sola aplicación web el consumo dual de datos oficiales e ingeniería de carrera con persistencia relacional por usuario. PitWall cubre ese espacio integrando en una misma interfaz: seguimiento prioritario configurable (\textit{Mi Paddock}), comparador cara a cara con filtrado automático de vueltas neutralizadas (\textit{Safety Car}, \textit{VSC} y paradas en boxes), cálculo de pendiente de degradación por stint, exportación directa de informes CSV y PDF, porra de podios con evaluación automatizada desde resultados oficiales y un panel de administración con trazabilidad de auditoría.

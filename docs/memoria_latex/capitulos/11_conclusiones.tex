@@ -1,0 +1,47 @@
+\chapter{Conclusiones y trabajo futuro}
+
+\section{Grado de cumplimiento de objetivos}
+
+La evaluación final frente a los ocho objetivos específicos planteados al inicio del proyecto se resume en la Tabla~\ref{tab:cumplimiento}, alcanzándose el cumplimiento íntegro de todos los requisitos funcionales, no funcionales y de despliegue.
+
+\begin{table}[htbp]
+\centering
+\caption{Evaluación de cumplimiento de los objetivos específicos.}
+\label{tab:cumplimiento}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{5.2cm} l >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Objetivo} & \textbf{Estado} & \textbf{Evidencia verificada} \\
+\midrule
+OE-01 (Modelo 3FN y conector dual) & Cumplido & Esquema de 7 tablas en PostgreSQL 16 y respaldo automático SQLite con transacciones. \\
+OE-02 (OpenF1 + Jolpica + caché) & Cumplido & Caché L1/L2 en \texttt{api\_cache} con indicador \texttt{stale} ante fallos y pruebas automatizadas. \\
+OE-03 (Seguridad API REST) & Cumplido & Zod, \texttt{bcryptjs}, JWT en cookie \texttt{HttpOnly}, RBAC en vivo, Helmet y \textit{rate limiting}. \\
+OE-04 (Telemetría H2H y exportación) & Cumplido & Sectores FIA, Speed Trap, degradación lineal de stints, clima y exportación CSV/PDF. \\
+OE-05 (Porra con cierre y evaluación) & Cumplido & Bloqueo por clasificación, validación anti-duplicados y evaluación batch desde Jolpica. \\
+OE-06 (Interfaz técnica y WCAG AA) & Cumplido & Cinco vistas responsivas con \texttt{tabular-nums}, navegación por teclado y ARIA. \\
+OE-07 (Tests y OpenAPI) & Cumplido & 13 pruebas en verde (Vitest + Supertest) y 37 operaciones en \texttt{/api/docs}. \\
+OE-08 (Docker producción y guía) & Cumplido & Dockerfiles multi-etapa non-root, Nginx TLS/CSP y guía completa \texttt{DEPLOY.md}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Dificultades encontradas y soluciones adoptadas}
+
+El desarrollo real frente a servicios externos y estándares de producción planteó cuatro obstáculos técnicos relevantes:
+
+\begin{enumerate}
+  \item \textbf{Bloqueos HTTP 403 y 429 en APIs externas:} Jolpica-F1 rechazaba consultas sin identificador \texttt{User-Agent}, y OpenF1 limitaba el paralelismo al solicitar simultáneamente vueltas, stints, clima y paradas. Se resolvió configurando cabeceras identificativas, introduciendo una cola secuencial con separación de 350\,ms, reintento único en HTTP 429 y caché persistente L2.
+  \item \textbf{Portabilidad SQL entre PostgreSQL y SQLite:} las consultas con parámetros reutilizados y cláusulas \texttt{RETURNING} fallaban con una sustitución lineal ingenua en SQLite. Se reescribió el traductor de \texttt{db/index.js} para reordenar los argumentos según el índice \texttt{\$N} y recoger todas las filas retornadas.
+  \item \textbf{Cruce de identificadores de piloto entre proveedores:} Jolpica utiliza \textit{slugs} (\texttt{alonso}) y OpenF1 dorsales numéricos (\texttt{14}). Se separó claramente cada dominio en el modelo de datos (\texttt{driver\_id} para campeonato/porra y \texttt{session\_key} + dorsal para telemetría H2H).
+  \item \textbf{Ejecución de Nginx sin privilegios en contenedor:} la imagen \code{nginx-unprivileged} no puede abrir los puertos 80 ni 443 directamente dentro del contenedor. Se configuró la escucha interna en los puertos 8080/8443 mapeados desde los puertos estándar en \code{docker-compose.prod.yml}.
+\end{enumerate}
+
+\section{Líneas futuras de evolución}
+
+A partir de la base modular construida, las ampliaciones de mayor valor técnico a medio plazo son:
+
+\begin{itemize}
+  \item \textbf{Telemetría en directo mediante WebSockets:} suscripción a canales en vivo durante las sesiones para actualizar tiempos y posiciones sin recarga manual.
+  \item \textbf{Corrección de carga de combustible en degradación:} ajustar la regresión lineal de cada stint descontando la ganancia teórica por pérdida de peso del monoplaza vuelta a vuelta.
+  \item \textbf{Ligas privadas de Porra:} permitir grupos de competición cerrados por código de invitación entre amigos con clasificaciones independientes.
+\end{itemize}

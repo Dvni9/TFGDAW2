@@ -1,0 +1,37 @@
+\chapter{Pruebas y control de calidad}
+
+\section{Estrategia de verificación}
+
+La verificación de PitWall combina cuatro niveles complementarios: pruebas unitarias de lógica pura, pruebas de integración HTTP sobre Express y SQLite en memoria (\texttt{:memory:}) con \textbf{Vitest} y \textbf{Supertest}, auditoría de compilación y limpieza de código en frontend y pruebas funcionales integradas de extremo a extremo contra las APIs reales de Jolpica-F1 y OpenF1.
+
+Para evitar que las pruebas dependan de la disponibilidad de red o saturen los proveedores externos, la capa de pruebas incorpora un adaptador (\texttt{stubClient} en \texttt{backend/tests/helpers.js}) que intercepta el cliente HTTP de \texttt{axios} en los tests de porra y telemetría, manteniendo intacto el resto de la pila (rutas, middlewares, Zod, SQLite y generación PDF/CSV).
+
+\section{Resultados de pruebas automatizadas y compilación}
+
+La Tabla~\ref{tab:casos-prueba} recoge todas las baterías ejecutadas tras los cambios finales del proyecto y los resultados observados.
+
+\begin{table}[htbp]
+\centering
+\caption{Resumen de suites automatizadas y verificaciones técnicas ejecutadas.}
+\label{tab:casos-prueba}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Suite / Comprobación} & \textbf{Casos} & \textbf{Estado} & \textbf{Cobertura verificada} \\
+\midrule
+\code{auth-rbac.test.js} & 4 pruebas & Superada & Alta de usuario, conflicto 409, cookie \texttt{HttpOnly}, edición de perfil, cambio de contraseña, bloqueo inmediato con 403 tras desactivar cuenta y aislamiento RBAC de \code{/api/admin/*}. \\
+\code{porra-scoring.test.js} & 3 pruebas & Superada & Cálculo de puntos (63 pts en pleno exacto, 24 pts en podio desordenado, parciales), bloqueo por fecha de clasificación, rechazo de duplicados (400), inmutabilidad tras evaluación (409) y \code{POST /api/admin/porra/evaluate}. \\
+\code{cache-fallback.test.js} & 2 pruebas & Superada & Acierto en L1 memoria, recuperación desde L2 (\code{api_cache}), servicio de copia caducada con \code{stale: true} ante HTTP 429, error 502 sin respaldo y purga parcial/total desde administración. \\
+\code{crud-validation.test.js} & 4 pruebas & Superada & Salud del sistema (\code{/api/health}), OpenAPI (\code{/api/docs.json}), ausencia de correos en leaderboard, reordenación de favoritos, CRUD de comparativas y exportación CSV/PDF válida (\texttt{\%PDF-}). \\
+\code{npm run build} (Vite) & Build SPA & Superada & Compilación completa en 4{,}63\,s generando paquete de producción (\texttt{19,53\,kB} CSS y \texttt{663,63\,kB} JS sin errores). \\
+Prueba integrada en vivo & 5 flujos & Superada & Verificación a través del proxy Vite en \code{localhost:5173}: clasificación 2026 (25 pilotos, 23 carreras), progresión 2025 (24 rondas), telemetría real sesión 9693 (58 vueltas), descarga PDF real (8\,274 bytes) y panel admin operativo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Documentación API, accesibilidad y diseño adaptable}
+
+El contrato de la API está publicado en \texttt{/api/docs} mediante \texttt{swagger-ui-express} y en formato JSON en \texttt{/api/docs.json}, cubriendo 37 operaciones agrupadas en ocho etiquetas funcionales junto con los esquemas de seguridad \texttt{bearerAuth} y \texttt{cookieAuth}. El flujo de validación garantiza que cualquier payload malformado devuelve código HTTP 400 con el listado de campos afectados.
+
+En el plano de accesibilidad y diseño adaptable, la barra lateral de navegación conmuta a un panel deslizable bajo resoluciones inferiores a 1024\,px, las tablas de clasificación, comparativa vuelta a vuelta, auditoría y porra incorporan desplazamiento horizontal controlado sin desbordamiento de página, y las pruebas de contraste sobre \texttt{\#0B0B0D} y \texttt{\#121316} cumplen la relación mínima 4,5:1 exigida por WCAG 2.1 AA \cite{wcag21}.

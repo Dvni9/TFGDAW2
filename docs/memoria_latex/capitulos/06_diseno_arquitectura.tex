@@ -1,0 +1,136 @@
+\chapter{Diseño y arquitectura}
+
+\section{Arquitectura del sistema}
+
+PitWall sigue una arquitectura cliente-servidor en capas claramente delimitadas, representada en la Figura~\ref{fig:arquitectura}. El navegador carga una aplicación de página única (\textit{Single Page Application}, SPA) servida por Nginx, que actúa además como proxy inverso para el tráfico bajo \texttt{/api/}, unificando el origen en producción y terminando las conexiones cifradas TLS.
+
+\input{figuras/arquitectura}
+
+En el servidor backend, la petición atraviesa sucesivamente las capas de seguridad HTTP (\texttt{helmet}, \texttt{cors}, \texttt{express-rate-limit}), análisis de cookies y JSON, autenticación y autorización RBAC, validación declarativa mediante Zod, controladores de dominio, servicios de acceso a datos o APIs externas y, finalmente, un manejador centralizado de errores que evita filtrar trazas internas en producción.
+
+\section{Justificación del stack tecnológico}
+
+La Tabla~\ref{tab:stack} recoge las tecnologías elegidas y su justificación frente a otras alternativas valoradas durante el diseño.
+
+\begin{table}[htbp]
+\centering
+\caption{Selección tecnológica de PitWall y comparación con alternativas evaluadas.}
+\label{tab:stack}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Capa} & \textbf{Elección} & \textbf{Alternativa} & \textbf{Justificación técnica} \\
+\midrule
+Backend & Node.js + Express & PHP / Laravel, Python FastAPI & Mismo lenguaje JavaScript que el frontend, gran rendimiento en E/S asíncrona al paralelizar consultas a APIs REST y disponibilidad nativa de \texttt{node:sqlite} para pruebas. \\
+Validación & Zod & Joi, validación manual & Sintaxis concisa, normalización y coerción tipada directa sobre \texttt{params}, \texttt{query} y \texttt{body} con errores detallados por campo. \\
+Base de datos & PostgreSQL 16 (+ SQLite dev) & MySQL 8, MongoDB & Integridad referencial estricta, soporte nativo de \texttt{RETURNING}, \texttt{ON CONFLICT} y tipos temporales \texttt{TIMESTAMPTZ} para horarios internacionales de F1. \\
+Frontend & React 18 + Vite & Angular, Vue 3 & Ecosistema maduro para cuadros de mando modulares, compilación rápida con Vite y separación limpia de contexto de sesión. \\
+Estilos & Tailwind CSS 3 & Bootstrap, CSS puro & Control exacto de diseño técnico de alta densidad sin estilos predefinidos genéricos ni sobrecarga en el paquete final. \\
+Gráficas & Recharts & Chart.js, D3 directo & Componentes declarativos React responsivos con \textit{tooltips} personalizados para tiempos por vuelta y evolución de puntos. \\
+Exportación & PDFKit & Puppeteer / Chromium & Generación directa de PDF en memoria en el servidor en milisegundos sin necesidad de levantar un navegador headless en el contenedor. \\
+Testing & Vitest + Supertest & Jest, Mocha & Arranque veloz, API compatible con suites modernas y pruebas HTTP completas contra Express en memoria. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Diseño de la base de datos}
+
+El esquema relacional está normalizado hasta tercera forma normal (3FN) y se define de forma unificada en \texttt{database/schema.sql}. Todas las relaciones dependientes utilizan claves ajenas explícitas con políticas \texttt{ON DELETE CASCADE} (o \texttt{ON DELETE SET NULL} en \texttt{audit\_logs} para conservar la trazabilidad histórica aunque se borre una cuenta). La Figura~\ref{fig:modelo-er} muestra el diagrama entidad-relación completo.
+
+\input{figuras/modelo_er}
+
+La Tabla~\ref{tab:diccionario-datos} describe las siete tablas del modelo relacional, sus claves primarias y ajenas, restricciones de integridad e índices definidos.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{7.1cm} @{}}
+\caption{Diccionario de datos completo del esquema relacional de PitWall.} \label{tab:diccionario-datos} \\
+\toprule
+\textbf{Tabla} & \textbf{Claves e índices} & \textbf{Columnas y propósito} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Tabla} & \textbf{Claves e índices} & \textbf{Columnas y propósito} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{usuarios} & PK \code{id}; UQ \code{email} & \code{nombre}, \code{email}, \code{password_hash}, \code{rol} (\code{USER}/\code{ADMIN}), \code{activo}, \code{avatar_color}, \code{created_at}, \code{updated_at}, \code{ultimo_acceso}. \\
+\code{pilotos_favoritos} & PK \code{id}; FK \code{usuario_id}; UQ(\code{usuario_id}, \code{driver_id}); IDX(\code{usuario_id}, \code{orden_prioridad}) & \code{usuario_id}, \code{driver_id} (identificador Jolpica), \code{orden_prioridad}, \code{created_at}. Almacena los pilotos fijados y su orden de visualización. \\
+\code{escuderias_favoritas} & PK \code{id}; FK \code{usuario_id}; UQ(\code{usuario_id}, \code{constructor_id}); IDX(\code{usuario_id}) & \code{usuario_id}, \code{constructor_id}, \code{created_at}. Relación N:M entre usuarios y escuderías seguidas. \\
+\code{comparativas_guardadas} & PK \code{id}; FK \code{usuario_id}; IDX(\code{usuario_id}, \code{temporada}, \code{gp_round}) & \code{titulo}, \code{temporada}, \code{gp_round}, \code{session_key}, \code{driver_1_id}, \code{driver_2_id}, \code{notas_analisis}, \code{created_at}, \code{updated_at}. Guarda análisis H2H reproducibles. \\
+\code{predicciones_podio} & PK \code{id}; FK \code{usuario_id}; UQ(\code{usuario_id}, \code{temporada}, \code{gp_round}); IDX(\code{temporada}, \code{gp_round}) & \code{p1_driver_id}, \code{p2_driver_id}, \code{p3_driver_id}, \code{vuelta_rapida_driver_id}, \code{puntos_obtenidos}, \code{aciertos_exactos}, \code{estado} (\code{PENDIENTE}/\code{EVALUADA}), \code{created_at}, \code{updated_at}. \\
+\code{api_cache} & PK \code{cache_key}; IDX(\code{expires_at}) & \code{cache_key}, \code{payload_json}, \code{expires_at}, \code{updated_at}. Persistencia de respuestas externas para caché L2 y respaldo ante fallos. \\
+\code{audit_logs} & PK \code{id}; FK \code{usuario_id} (\code{SET NULL}); IDX(\code{created_at DESC}, \code{usuario_id}) & \code{usuario_id}, \code{accion}, \code{entidad}, \code{detalle}, \code{ip_origen}, \code{created_at}. Registro inmutable de eventos de seguridad y administración. \\
+\end{longtable}
+\endgroup
+
+\section{Diseño de la API REST}
+
+La API se organiza bajo el prefijo \code{/api}, siguiendo semántica HTTP estándar \cite{rfc9110} y contrato OpenAPI 3.0.3 \cite{openapi303}. La Tabla~\ref{tab:api-endpoints} agrupa todos los endpoints implementados.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{5.15cm} @{}}
+\caption{Catálogo completo de endpoints de la API REST de PitWall.} \label{tab:api-endpoints} \\
+\toprule
+\textbf{Método} & \textbf{Ruta (\code{/api/...})} & \textbf{Acceso} & \textbf{Función} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Método} & \textbf{Ruta (\code{/api/...})} & \textbf{Acceso} & \textbf{Función} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+GET & \code{/health} & Público & Estado, motor activo, latencia SQL y \textit{uptime}. \\
+GET & \code{/docs}, \code{/docs.json} & Público & Documentación interactiva Swagger / OpenAPI 3.0. \\
+POST & \code{/auth/register}, \code{/auth/login} & Público (Limitado) & Alta de usuario e inicio de sesión (JWT). \\
+POST & \code{/auth/logout} & Público & Cierre de sesión y borrado de cookie. \\
+GET/PATCH & \code{/auth/profile} & Autenticado & Perfil, estadísticas y edición de nombre/color. \\
+PUT & \code{/auth/password} & Autenticado & Cambio de contraseña verificando la actual. \\
+GET & \code{/f1/standings/drivers}, \code{/f1/standings/constructors} & Público & Clasificaciones WDC y WCC por temporada. \\
+GET & \code{/f1/calendar}, \code{/f1/progression} & Público & Calendario oficial y evolución acumulada de puntos. \\
+GET & \code{/f1/results/:season/:round}, \code{/f1/qualifying/:season/:round} & Público & Resultados oficiales de carrera y clasificación. \\
+GET & \code{/telemetry/sessions} & Público & Sesiones OpenF1 filtrables por año y tipo. \\
+GET & \code{/telemetry/sessions/:sessionKey/drivers} & Público & Lista de pilotos de la sesión. \\
+GET & \code{/telemetry/sessions/:sessionKey/h2h} & Público & Comparativa completa H2H (vueltas, sectores, stints, clima, control). \\
+GET & \code{/telemetry/sessions/:sessionKey/h2h/export} & Público & Descarga directa en formato \code{csv} o \code{pdf}. \\
+GET & \code{/telemetry/sessions/:sessionKey/stints}, \code{/pits}, \code{/weather}, \code{/race-control} & Público & Consulta individual de stints, pit-stops, clima y banderas. \\
+GET & \code{/paddock/favorites} & Autenticado & Pilotos ordenados por prioridad y escuderías seguidas. \\
+POST & \code{/paddock/favorites/driver}, \code{/constructor} & Autenticado & Alta o baja de favorito. \\
+PUT & \code{/paddock/favorites/drivers/reorder} & Autenticado & Reordenación transaccional de prioridades. \\
+GET/POST & \code{/comparisons} & Autenticado & Listado y guardado de comparativas H2H con notas. \\
+PATCH/DEL & \code{/comparisons/:id} & Autenticado & Edición de título/notas y eliminación del registro. \\
+GET & \code{/predictions/leaderboard} & Público & Ranking global de la porra sin exposición de correos. \\
+GET/POST & \code{/predictions/my-history}, \code{/user/:temporada/:round}, \code{/} & Autenticado & Historial propio, consulta por ronda y alta/edición antes del cierre. \\
+GET & \code{/admin/users}, \code{/system/status}, \code{/audit-logs} & Rol \code{ADMIN} & Gestión de cuentas, monitor de latencias/caché y auditoría. \\
+PATCH/DEL & \code{/admin/users/:id/role}, \code{/status}, \code{/cache} & Rol \code{ADMIN} & Cambio de rol, activación/bloqueo y purga de caché. \\
+POST & \code{/admin/porra/evaluate} & Rol \code{ADMIN} & Sincronización oficial y evaluación en bloque de la porra. \\
+\end{longtable}
+\endgroup
+
+\section{Sistema de diseño UI/UX}
+
+La interfaz adopta una estética inspirada en las consolas de muro de boxes y cronometraje oficial de retransmisión. Se descartaron de forma deliberada los degradados llamativos, las sombras difusas pronunciadas y los iconos informales en favor de paneles de fondo carbono (\texttt{\#0B0B0D}) y asfalto (\texttt{\#121316}) separados por bordes técnicos de 1\,px (\texttt{\#262629}), radios mínimos y alineación vertical milimétrica mediante \texttt{JetBrains Mono} con \code{font-variant-numeric: tabular-nums}. La Tabla~\ref{tab:paleta} resume los colores semánticos aplicados.
+
+\begin{table}[htbp]
+\centering
+\caption{Tokens cromáticos técnicos utilizados en la interfaz de PitWall.}
+\label{tab:paleta}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Token} & \textbf{Hexadecimal} & \textbf{Uso funcional en la aplicación} \\
+\midrule
+Fondo base & \texttt{\#0B0B0D} & Lienzo principal, cabeceras de tabla y celdas de métricas. \\
+Superficie panel & \texttt{\#121316} & Contenedores estructurales, tarjetas de piloto y formularios. \\
+Borde técnico & \texttt{\#262629} & Líneas divisorias de 1\,px entre bloques, filas y navegación. \\
+Texto principal / secundario & \texttt{\#F4F4F6} / \texttt{\#8A8D93} & Datos numéricos, titulares y etiquetas descriptivas de contraste AA. \\
+Acento activo & \texttt{\#E10600} & Indicador de módulo activo, acciones primarias y deltas negativos. \\
+Semántica FIA & \texttt{\#A855F7} / \texttt{\#22C55E} / \texttt{\#EAB308} & Récord absoluto de sector, mejora/paridad ($<0{,}1$\,s) y referencia/precaución. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,42 @@
+\chapter{Despliegue en producción}
+
+\section{Arquitectura de contenedores Docker}
+
+El proyecto separa de forma explícita la configuración de desarrollo local (\code{docker-compose.yml}, con recarga en caliente y datos de ejemplo) de la configuración orientada a internet (\code{docker-compose.prod.yml}). En producción se ejecutan tres servicios aislados dentro de una red privada interna (\code{pitwall_net}) \cite{docker_docs}, cuyas características de seguridad se detallan en la Tabla~\ref{tab:contenedores}.
+
+\begin{table}[htbp]
+\centering
+\caption{Servicios definidos en \texttt{docker-compose.prod.yml} y medidas de endurecimiento.}
+\label{tab:contenedores}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Servicio} & \textbf{Imagen base} & \textbf{Usuario} & \textbf{Aislamiento y comprobación} \\
+\midrule
+\code{postgres} & \code{postgres:16-alpine} & \code{postgres} & Sin puertos expuestos al exterior; inicializa únicamente \code{schema.sql} (\code{AUTO_SEED=false}); \textit{healthcheck} mediante \code{pg_isready}. \\
+\code{backend} & Multi-stage \code{node:20-alpine} & \code{node} (non-root) & Dependencias de producción mediante \code{npm ci --omit=dev}; \code{no-new-privileges:true}; \textit{healthcheck} HTTP sobre \code{/api/health}. \\
+\code{frontend} & Multi-stage \code{nginx-unprivileged:1.27} & \code{nginx} (UID 101) & Sirve compilado estático desde \code{/usr/share/nginx/html}, escucha en puertos no privilegiados 8080/8443 y expone \code{/healthz}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Proxy inverso Nginx, HTTPS y cabeceras de seguridad}
+
+El proxy inverso definido en \code{nginx/nginx.prod.conf} y \code{nginx/nginx.ssl.conf.template} \cite{nginx_docs} aplica las siguientes medidas de protección y rendimiento:
+
+\begin{itemize}
+  \item Ocultación de versión del servidor (\code{server_tokens off}) y compresión Gzip para texto, JSON, CSS, JavaScript y SVG.
+  \item Caché inmutable de un año (\code{Cache-Control: public, immutable}) para recursos estáticos con huella de compilación bajo \code{/assets/}.
+  \item Cabeceras de seguridad HTTP: \code{X-Frame-Options: DENY}, \code{X-Content-Type-Options: nosniff}, \code{Referrer-Policy: strict-origin-when-cross-origin}, \code{Permissions-Policy} restrictiva y \code{Content-Security-Policy} adaptada a la aplicación React.
+  \item Terminación TLS 1.2/1.3 en la plantilla SSL con redirección permanente HTTP hacia HTTPS y cabecera \texttt{Strict-Transport-Security} (\textit{HSTS}) de un año.
+\end{itemize}
+
+\section{Gestión de variables de entorno y opciones de publicación}
+
+Todos los parámetros sensibles (\code{POSTGRES_PASSWORD}, \code{JWT_SECRET}, \code{ALLOWED_ORIGINS}, \code{COOKIE_SECURE}) se inyectan exclusivamente por variables de entorno documentadas en \code{.env.example}, excluyendo cualquier archivo \code{.env} mediante \code{.gitignore}. La guía operativa \code{DEPLOY.md} documenta dos rutas completas de publicación en internet:
+
+\begin{enumerate}
+  \item \textbf{Servidor VPS con Docker Compose:} apertura exclusiva de puertos 22, 80 y 443 mediante UFW, emisión y renovación automática de certificados Let's Encrypt con Certbot sobre \code{/.well-known/acme-challenge/} (o publicación sin apertura de puertos tras \textit{Cloudflare Tunnel}).
+  \item \textbf{Arquitectura Cloud gestionada:} PostgreSQL en Neon o Render, servicio backend en Render o Railway configurado con \code{DB_SSL=true} y \textit{healthcheck} en \code{/api/health}, y frontend estático en Vercel o Netlify enlazado mediante \code{VITE_API_BASE}.
+\end{enumerate}

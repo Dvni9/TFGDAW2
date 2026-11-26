@@ -1,0 +1,102 @@
+\chapter{Análisis de requisitos}
+
+\section{Perfiles de usuario}
+
+El sistema distingue tres niveles de acceso que determinan las operaciones disponibles en la interfaz y en la API REST:
+
+\begin{itemize}
+  \item \textbf{Visitante no autenticado:} puede consultar la clasificación del campeonato de pilotos y constructores, la gráfica de evolución por rondas, el calendario con horarios locales, el ranking global de la porra, las paradas en boxes y el comparador de telemetría head-to-head (incluida la exportación CSV y PDF).
+  \item \textbf{Usuario registrado (\texttt{USER}):} hereda todas las capacidades del visitante y añade la gestión personalizada de pilotos y escuderías favoritas con reordenación de prioridad, el guardado, edición y borrado de comparativas con notas de análisis, la participación en la porra de podios y la edición de su perfil y contraseña.
+  \item \textbf{Administrador (\texttt{ADMIN}):} hereda las funciones de usuario registrado y accede al panel de administración para gestionar el rol y estado activo de las cuentas, sincronizar resultados oficiales para evaluar la porra, supervisar la conectividad y métricas de caché con purga manual y consultar el registro paginado de auditoría.
+\end{itemize}
+
+\section{Requisitos funcionales}
+
+La Tabla~\ref{tab:rf} detalla los requisitos funcionales implementados en PitWall.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{10.95cm} @{}}
+\caption{Catálogo de requisitos funcionales de PitWall.} \label{tab:rf} \\
+\toprule
+\textbf{ID} & \textbf{Módulo} & \textbf{Descripción funcional} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Módulo} & \textbf{Descripción funcional} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RF-01 & Autenticación & Registro de nuevos usuarios con validación de correo único, requisitos mínimos de contraseña y cifrado con \texttt{bcryptjs}. \\
+RF-02 & Autenticación & Inicio y cierre de sesión con emisión de JWT firmado en cookie \texttt{HttpOnly} y cabecera Bearer, registrando \texttt{ultimo\_acceso}. \\
+RF-03 & Cuenta & Edición de nombre completo y color identificador del perfil, así como cambio de contraseña verificando la clave actual. \\
+RF-04 & Mi Paddock & Consulta de clasificaciones WDC/WCC, gráfica de evolución de puntos por ronda y calendario con conversión horaria a \texttt{Europe/Madrid}. \\
+RF-05 & Mi Paddock & Barra superior con indicador del próximo Gran Premio y cuenta atrás en tiempo real, más aviso discreto \texttt{CACHED DATA} si la respuesta procede de respaldo caducado. \\
+RF-06 & Mi Paddock & Fijado y eliminación de pilotos y escuderías favoritas en base de datos, mostrando diferencia frente al compañero de equipo y último resultado. \\
+RF-07 & Mi Paddock & Reordenación persistente de la prioridad de pilotos favoritos mediante operación transaccional. \\
+RF-08 & Telemetría & Selección de temporada, tipo de sesión (\textit{Race}, \textit{Qualifying}, \textit{Sprint}, \textit{Practice}), sesión y pareja de pilotos distintos. \\
+RF-09 & Telemetría & Gráfica comparativa de ritmo por vuelta con filtro interactivo de vueltas limpias (exclusión de paradas en boxes, SC/VSC y anomalías $>$107\,\% de la mediana). \\
+RF-10 & Telemetría & Tabla de mejores sectores S1/S2/S3 y \textit{Speed Trap} coloreados según paridad cronométrica FIA (morado, verde, amarillo). \\
+RF-11 & Telemetría & Visualización proporcional de stints Pirelli y estimación de degradación por regresión lineal en segundos por vuelta. \\
+RF-12 & Telemetría & Panel de condiciones meteorológicas (temperatura de asfalto/aire, humedad, lluvia, viento) y eventos de dirección de carrera. \\
+RF-13 & Comparativas & CRUD completo de comparativas guardadas con \texttt{session\_key}, título y notas de análisis, más carga directa en el comparador. \\
+RF-14 & Exportación & Descarga de la comparativa head-to-head completa en formato CSV (codificación UTF-8 con BOM) y en informe técnico PDF. \\
+RF-15 & Porra GP & Registro y edición de predicciones de podio (P1, P2, P3 sin duplicados) más piloto de vuelta rápida, con bloqueo automático al inicio de la clasificación. \\
+RF-16 & Porra GP & Consulta del ranking global (sin exponer correos electrónicos), porcentaje de precisión, historial propio y ranking de paradas en boxes del GP. \\
+RF-17 & Administración & Gestión de usuarios (cambio de rol \texttt{USER}/\texttt{ADMIN} y activación/desactivación con efecto inmediato en sesión) y consola de evaluación de la porra frente a Jolpica-F1. \\
+RF-18 & Administración & Monitor de latencia y estado de PostgreSQL, OpenF1 y Jolpica-F1, estadísticas y purga manual de caché y visor paginado de \code{audit_logs}. \\
+\end{longtable}
+\endgroup
+
+\section{Requisitos no funcionales}
+
+La Tabla~\ref{tab:rnf} recoge los requisitos no funcionales que rigen la calidad técnica, seguridad y operatividad del sistema.
+
+\begin{table}[htbp]
+\centering
+\caption{Catálogo de requisitos no funcionales de PitWall.}
+\label{tab:rnf}
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{ID} & \textbf{Categoría} & \textbf{Especificación} \\
+\midrule
+RNF-01 & Seguridad & Contraseñas cifradas con \texttt{bcrypt}; secretos obligatorios por entorno en producción; validación de esquemas en backend mediante Zod. \\
+RNF-02 & Seguridad HTTP & Cabeceras \texttt{Helmet} en backend y políticas CSP, HSTS, \texttt{X-Frame-Options} y \texttt{nosniff} en Nginx; limitación de peticiones en autenticación y API. \\
+RNF-03 & Privacidad & Ningún endpoint público o ranking expone direcciones de correo electrónico ni hashes de contraseña de terceros. \\
+RNF-04 & Resiliencia & Patrón \textit{Cache-Aside} en dos niveles (L1 memoria y L2 tabla \texttt{api\_cache}) con servicio de copias previas si el proveedor externo devuelve error o HTTP 429. \\
+RNF-05 & Mantenibilidad & Código modular separado en configuración, servicios, controladores, esquemas y rutas, sin datos simulados ni código muerto. \\
+RNF-06 & Documentación & Contrato completo publicado bajo OpenAPI 3.0 en \texttt{/api/docs} y \texttt{/api/docs.json}. \\
+RNF-07 & Verificabilidad & Cobertura mediante pruebas automatizadas unitarias y de integración ejecutables de forma aislada sobre SQLite en memoria. \\
+RNF-08 & Usabilidad y A11Y & Interfaz adaptable a móvil y escritorio, alineación numérica \texttt{tabular-nums}, navegación por teclado y atributos ARIA (WCAG 2.1 AA). \\
+RNF-09 & Despliegue & Orquestación mediante Docker Compose multi-etapa con usuarios no privilegiados, \textit{healthchecks} y aislamiento de la base de datos. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Casos de uso y matriz de trazabilidad}
+
+La Figura~\ref{fig:casos-uso} ilustra la relación entre los actores del sistema y los casos de uso principales, cuya correspondencia con los requisitos funcionales y los módulos de implementación se sintetiza en la Tabla~\ref{tab:trazabilidad}.
+
+\input{figuras/casos_uso}
+
+\begin{table}[htbp]
+\centering
+\caption{Matriz de trazabilidad entre requisitos funcionales, módulos de código y pruebas.}
+\label{tab:trazabilidad}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}p{4.25cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Requisitos} & \textbf{Controlador / Servicio} & \textbf{Componente Frontend} & \textbf{Verificación} \\
+\midrule
+RF-01 a RF-03 & \code{authController}, \code{middlewares/auth} & \code{AuthProfileView} & \code{auth-rbac.test.js} \\
+RF-04 a RF-07 & \code{f1Controller}, \code{paddockController}, \code{jolpicaService} & \code{TopBar}, \code{MiPaddockView}, \code{FavoriteDriversGrid} & \code{crud-validation.test.js} \\
+RF-08 a RF-14 & \code{telemetryController}, \code{comparisonsController}, \code{openf1Service}, \code{exportService} & \code{HeadToHeadCompare}, \code{SectorsSpeedTable}, \code{StintStrategyBar}, \code{TrackConditionsPanel} & \code{crud-validation.test.js} y pruebas en vivo \\
+RF-15 a RF-16 & \code{predictionsController}, \code{porraScoringService} & \code{PorraView}, \code{PitStopRanking} & \code{porra-scoring.test.js} \\
+RF-17 a RF-18 & \code{adminController}, \code{cacheService}, \code{auditService} & \code{AdminView} & \code{auth-rbac.test.js} y \code{cache-fallback.test.js} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,23 @@
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+\markboth{Resumen}{}
+
+El presente Trabajo de Fin de Grado documenta el diseño, desarrollo, verificación y preparación para despliegue en producción de \textbf{PitWall}, una plataforma web orientada al análisis estadístico, la comparación de telemetría y el seguimiento personalizado del Campeonato Mundial de Fórmula 1. La aplicación resuelve la fragmentación habitual de las fuentes deportivas integrando en una misma arquitectura dos interfaces públicas complementarias ---\textbf{Jolpica-F1} para clasificaciones históricas, calendarios y resultados oficiales, y \textbf{OpenF1} para telemetría por vuelta, sectores, paradas en boxes, compuestos de neumáticos, meteorología y dirección de carrera--- junto con una base de datos relacional propia.
+
+El servidor se ha construido sobre \textbf{Node.js} y \textbf{Express} con validación estricta mediante \textbf{Zod}, autenticación basada en \textbf{JSON Web Tokens} (cookie \texttt{HttpOnly} y cabecera Bearer), control de acceso por roles (\texttt{USER} y \texttt{ADMIN}), exportación de informes en formato \textbf{CSV} y \textbf{PDF}, registro de auditoría y una caché persistente de dos niveles (\textit{Cache-Aside} en memoria y tabla \texttt{api\_cache}) capaz de servir copias de respaldo ante límites de tasa o caídas externas. El cliente web emplea \textbf{React 18}, \textbf{Tailwind CSS} y \textbf{Recharts} bajo un sistema visual técnico de alta densidad y accesibilidad WCAG 2.1 AA, ofreciendo cinco módulos operativos: seguimiento personalizado (\textit{Mi Paddock}), comparador de telemetría cara a cara, analítica de paradas y porra de podios con bloqueo horario, gestión de cuenta y panel de administración. La calidad del sistema queda respaldada por una suite de 13 pruebas automatizadas en \textbf{Vitest} y \textbf{Supertest}, documentación interactiva \textbf{OpenAPI 3.0} y contenedores \textbf{Docker} configurados con \textbf{Nginx} y soporte TLS para su publicación en internet.
+
+\vspace{0.4cm}
+\noindent\textbf{Palabras clave:} Fórmula 1, telemetría web, API REST, OpenF1, Jolpica-F1, Node.js, React, PostgreSQL, caché persistente, Docker.
+
+\clearpage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markboth{Abstract}{}
+
+This Final Degree Project documents the design, implementation, verification, and production deployment setup of \textbf{PitWall}, a web platform focused on statistical analysis, telemetry comparison, and personalized tracking for the Formula 1 World Championship. The application addresses data fragmentation across motorsports sources by combining two complementary public APIs---\textbf{Jolpica-F1} for standings, schedules, and official race results, and \textbf{OpenF1} for lap-by-lap timing, sector splits, pit stops, tyre stints, weather, and race control events---with a dedicated relational database.
+
+The backend is built with \textbf{Node.js} and \textbf{Express}, featuring strict schema validation through \textbf{Zod}, authentication via \textbf{JSON Web Tokens} (\texttt{HttpOnly} cookies and Bearer headers), role-based access control (\texttt{USER} and \texttt{ADMIN}), technical \textbf{CSV} and \textbf{PDF} report generation, audit logging, and a two-tier \textit{Cache-Aside} persistence layer designed to withstand external rate limits and upstream outages. The frontend uses \textbf{React 18}, \textbf{Tailwind CSS}, and \textbf{Recharts} following a high-density technical broadcast aesthetic compliant with WCAG 2.1 AA guidelines. It delivers five functional views: personalized championship tracking (\textit{Mi Paddock}), head-to-head telemetry comparison, pit-stop analytics and podium predictions with automatic lockouts, account management, and an administration console. System reliability is verified through 13 automated tests in \textbf{Vitest} and \textbf{Supertest}, interactive \textbf{OpenAPI 3.0} documentation, and hardened multi-stage \textbf{Docker} containers fronted by \textbf{Nginx} with TLS support.
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} Formula 1, web telemetry, REST API, OpenF1, Jolpica-F1, Node.js, React, PostgreSQL, persistent caching, Docker.

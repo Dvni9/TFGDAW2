@@ -1,0 +1,136 @@
+\chapter{Planificación y presupuesto}
+
+\section{Planificación temporal}
+
+En consonancia con el anteproyecto presentado, la carga de trabajo se ha planificado en 90 horas distribuidas a lo largo de seis semanas de desarrollo en cuatro fases secuenciales con solapamiento parcial entre pruebas y documentación. La Tabla~\ref{tab:planificacion} recoge el desglose detallado de tareas y horas asignadas, cuya evolución temporal se representa en el diagrama de Gantt de la Figura~\ref{fig:gantt}.
+
+\begin{table}[H]
+\centering
+\caption{Desglose de planificación por fases y tareas (total 90 horas).}
+\label{tab:planificacion}
+\small
+\begin{tabularx}{\textwidth}{@{}ll >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Fase} & \textbf{Código} & \textbf{Tarea principal} & \textbf{Horas} \\
+\midrule
+\multirow{2}{*}{Análisis (10\,h)} & T1.1 & Definición de requisitos, perfiles y casos de uso & 4 \\
+ & T1.2 & Estudio de contratos reales de OpenF1 y Jolpica-F1 & 6 \\
+\midrule
+\multirow{2}{*}{Diseño (15\,h)} & T2.1 & Modelo relacional 3FN, índices y diccionario de datos & 7 \\
+ & T2.2 & Diseño de arquitectura API REST, seguridad e interfaz & 8 \\
+\midrule
+\multirow{4}{*}{Codificación (50\,h)} & T3.1 & Conector dual PostgreSQL/SQLite, caché L1/L2 y servicios F1 & 16 \\
+ & T3.2 & Autenticación JWT, RBAC, Zod, porra, auditoría y exportación PDF/CSV & 14 \\
+ & T3.3 & Frontend React de 5 vistas con gráficas y accesibilidad AA & 16 \\
+ & T3.4 & Contenedores Docker de producción, Nginx y variables de entorno & 4 \\
+\midrule
+\multirow{2}{*}{Pruebas y doc. (15\,h)} & T4.1 & Suite Vitest + Supertest, build y pruebas integradas en vivo & 7 \\
+ & T4.2 & Redacción de \texttt{DEPLOY.md}, memoria LaTeX y presentación & 8 \\
+\midrule
+\multicolumn{3}{@{}r}{\textbf{Total planificado}} & \textbf{90} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{ganttchart}[
+  hgrid,
+  vgrid,
+  x unit=0.72cm,
+  y unit chart=0.58cm,
+  group left shift=0,
+  group right shift=0,
+  group height=.45,
+  bar height=.55,
+  bar/.style={fill=PitRed!80, draw=PitDark},
+  group/.style={fill=PitDark, draw=PitDark},
+  title/.style={fill=CodeBg, draw=PitBorder},
+  title label font=\scriptsize\sffamily\bfseries,
+  bar label font=\scriptsize\sffamily,
+  group label font=\scriptsize\sffamily\bfseries
+]{1}{12}
+  \gantttitle{Cronograma de ejecución (6 semanas en bloques de 0,5 semanas)}{12} \\
+  \gantttitlelist{1,...,12}{1} \\
+  \ganttgroup{Fase 1: Análisis}{1}{2} \\
+  \ganttbar{T1.1 Requisitos y casos de uso}{1}{1} \\
+  \ganttbar{T1.2 Estudio APIs OpenF1/Jolpica}{1}{2} \\
+  \ganttgroup{Fase 2: Diseño}{2}{4} \\
+  \ganttbar{T2.1 Modelo de datos 3FN}{2}{3} \\
+  \ganttbar{T2.2 Arquitectura REST e interfaz}{3}{4} \\
+  \ganttgroup{Fase 3: Codificación}{4}{10} \\
+  \ganttbar{T3.1 Datos duales, caché y APIs}{4}{6} \\
+  \ganttbar{T3.2 Seguridad, RBAC, porra, PDF}{6}{8} \\
+  \ganttbar{T3.3 Frontend completo (5 vistas)}{7}{9} \\
+  \ganttbar{T3.4 Docker producción y Nginx}{9}{10} \\
+  \ganttgroup{Fase 4: Pruebas y memoria}{10}{12} \\
+  \ganttbar{T4.1 Tests y verificación en vivo}{10}{11} \\
+  \ganttbar{T4.2 Memoria LaTeX y defensa}{11}{12}
+\end{ganttchart}%
+}
+\caption{Diagrama de Gantt de la planificación temporal de PitWall.}
+\label{fig:gantt}
+\end{figure}
+
+\section{Presupuesto estimado}
+
+Para valorar el coste realista de ejecución en un entorno profesional se consideran tres partidas: mano de obra técnica por perfil (Tabla~\ref{tab:presupuesto-personal}), recursos materiales, licencias e infraestructura anual (Tabla~\ref{tab:presupuesto-infra}) y el resumen consolidado con impuestos en la Tabla~\ref{tab:presupuesto-total}.
+
+\begin{table}[H]
+\centering
+\caption{Costes estimados de personal técnico por perfil.}
+\label{tab:presupuesto-personal}
+\small
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Perfil profesional} & \textbf{Horas} & \textbf{Tarifa (\texteuro/h)} & \textbf{Subtotal (\texteuro)} \\
+\midrule
+Analista y diseñador de sistemas / BBDD & 25 & 36,00 & 900,00 \\
+Desarrollador Full-Stack (Backend + Frontend) & 46 & 32,00 & 1\,472,00 \\
+Ingeniero DevOps y aseguramiento de calidad (QA) & 19 & 34,00 & 646,00 \\
+\midrule
+\textbf{Total mano de obra} & \textbf{90} & --- & \textbf{3\,018,00} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Costes de software, amortización de equipo e infraestructura anual.}
+\label{tab:presupuesto-infra}
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Concepto} & \textbf{Coste (\texteuro)} & \textbf{Justificación} \\
+\midrule
+Licencias de desarrollo y stack (Node, React, PostgreSQL, Docker, Nginx, LaTeX) & 0,00 & Software libre bajo licencias MIT, ISC, Apache 2.0 y PostgreSQL. \\
+Consumo de APIs OpenF1 y Jolpica-F1 & 0,00 & Acceso público gratuito respetando límites de tasa mediante caché. \\
+Amortización de estación de trabajo (1\,200\,\texteuro{} a 4 años, 1,5 meses) & 37,50 & Prorrateo proporcional al periodo de desarrollo. \\
+Servidor VPS 2\,vCPU / 4\,GB RAM (12 meses a 6,50\,\texteuro/mes) & 78,00 & Alojamiento de contenedores Docker en producción. \\
+Dominio anual \texttt{.es} / \texttt{.com} + SSL Let's Encrypt & 12,00 & Registro DNS anual; certificados TLS gratuitos. \\
+\midrule
+\textbf{Total recursos e infraestructura} & \textbf{127,50} & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Resumen económico total del proyecto PitWall.}
+\label{tab:presupuesto-total}
+\small
+\begin{tabularx}{\textwidth}{@{}Xr@{}}
+\toprule
+\textbf{Partida} & \textbf{Importe (\texteuro)} \\
+\midrule
+Coste de personal técnico (90 horas) & 3\,018,00 \\
+Amortización de hardware e infraestructura (1 año) & 127,50 \\
+\midrule
+Base imponible & 3\,145,50 \\
+IVA (21\,\%) & 660,56 \\
+\midrule
+\textbf{Presupuesto total (IVA incluido)} & \textbf{3\,806,06} \\
+\bottomrule
+\end{tabularx}
+\end{table}

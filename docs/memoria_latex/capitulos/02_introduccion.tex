@@ -1,0 +1,22 @@
+\chapter{Introducción}
+
+\section{Contexto del proyecto}
+
+La Fórmula 1 genera en cada Gran Premio un volumen elevado de datos cronométricos y operativos: tiempos por vuelta, parciales de los tres sectores del circuito, velocidades registradas en la trampa de velocidad (\textit{speed trap}), secuencias de juegos de neumáticos, duraciones de parada en la calle de boxes, incidencias de dirección de carrera y evolución meteorológica en pista. Aunque estos datos están parcialmente disponibles para el público a través de retransmisiones oficiales y repositorios comunitarios, suelen presentarse de manera aislada o en herramientas orientadas a un único uso.
+
+Por un lado, la difusión de la API comunitaria \textbf{OpenF1} \cite{openf1_docs} ha democratizado el acceso a registros detallados por sesión y piloto en formato JSON. Por otro lado, la sucesora de la histórica API Ergast, \textbf{Jolpica-F1} \cite{jolpica_docs}, proporciona de forma estructurada los campeonatos mundiales de pilotos y constructores, los calendarios de cada temporada y los resultados históricos desde 1950. Sin embargo, ninguna de estas dos fuentes por separado permite almacenar preferencias del usuario, cruzar datos de campeonato con tandas de neumáticos, anotar comparativas de ritmo o gestionar dinámicas participativas entre aficionados.
+
+\section{Problemática identificada}
+
+Durante la fase previa de análisis se identificaron cuatro limitaciones técnicas en el ecosistema actual de consulta de datos de Fórmula 1:
+
+\begin{enumerate}
+  \item \textbf{Dispersión de fuentes:} los datos clasificatorios y de calendario residen en servicios heredados de Ergast (Jolpica-F1), mientras que los tiempos por vuelta, sectores y compuestos se publican en OpenF1 con identificadores propios (\texttt{session\_key} y dorsal numérico) distintos de los identificadores de piloto de Jolpica (\texttt{driverId}).
+  \item \textbf{Ausencia de persistencia de análisis:} las herramientas de consulta abierta permiten visualizar gráficas puntuales, pero no guardan comparativas con notas del usuario ni mantienen un seguimiento prioritario de pilotos y escuderías.
+  \item \textbf{Sensibilidad a límites de tasa (\textit{rate limiting}):} los proveedores gratuitos limitan el número de peticiones por segundo y por minuto. Una interfaz cliente que consulte directamente estas APIs sufre bloqueos HTTP 429 con facilidad cuando varios usuarios navegan de forma simultánea.
+  \item \textbf{Barrera técnica de herramientas de escritorio:} bibliotecas potentes como FastF1 \cite{fastf1_docs} requieren entornos Python locales, conocimientos de programación y descarga previa de ficheros, lo que impide su acceso inmediato desde cualquier navegador o dispositivo móvil.
+\end{enumerate}
+
+\section{Motivación y alcance}
+
+\textbf{PitWall} nace con el propósito de unificar ambos mundos en una aplicación web completa, accesible desde el navegador y preparada para su ejecución pública en internet. El proyecto abarca el ciclo completo de ingeniería de una aplicación web moderna dentro del currículo de Desarrollo de Aplicaciones Web (DAW): diseño de una base de datos relacional normalizada, desarrollo de una API REST segura y documentada, implementación de un cliente web de alta densidad visual con gráficas interactivas, automatización de pruebas y empaquetado mediante contenedores Docker listos para producción tras proxy inverso Nginx con HTTPS.

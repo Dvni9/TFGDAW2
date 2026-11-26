@@ -1,0 +1,29 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.3cm and 1.6cm,
+  box/.style={draw=PitDark, line width=0.8pt, fill=CodeBg, rounded corners=2pt, minimum width=3.0cm, minimum height=1.35cm, align=center, font=\small\sffamily},
+  accent/.style={draw=PitRed, line width=1.1pt, fill=white, rounded corners=2pt, minimum width=3.1cm, minimum height=1.35cm, align=center, font=\small\sffamily},
+  ext/.style={draw=PitGray, dashed, line width=0.8pt, fill=white, rounded corners=2pt, minimum width=2.9cm, minimum height=1.2cm, align=center, font=\small\sffamily},
+  arr/.style={->, >=Stealth, line width=0.8pt, draw=PitDark},
+  biarr/.style={<->, >=Stealth, line width=0.8pt, draw=PitGray}
+]
+  \node[box] (browser) {\textbf{Cliente Web}\\React 18 + Vite\\Tailwind CSS + Recharts};
+  \node[accent, right=of browser] (nginx) {\textbf{Proxy Nginx}\\TLS 1.2/1.3 + Gzip\\Estáticos y \texttt{/api/*}};
+  \node[box, right=of nginx] (api) {\textbf{Backend API REST}\\Node.js + Express\\Helmet, Zod, JWT, PDFKit};
+
+  \node[box, below=1.4cm of api] (db) {\textbf{Base de Datos}\\PostgreSQL 16 (Prod.)\\SQLite fallback (Dev.)};
+  \node[ext, right=2.3cm of api, yshift=0.95cm] (openf1) {\textbf{OpenF1 API}\\Laps, Stints, Pits,\\Clima y Control};
+  \node[ext, right=2.3cm of api, yshift=-0.95cm] (jolpica) {\textbf{Jolpica-F1 API}\\Clasificaciones,\\Calendario y Resultados};
+
+  \draw[arr] (browser) -- node[above=2pt, font=\scriptsize\ttfamily] {HTTPS} (nginx);
+  \draw[arr] (nginx) -- node[above=2pt, font=\scriptsize\ttfamily] {HTTP :4000} (api);
+  \draw[biarr] (api) -- node[right=3pt, font=\scriptsize\sffamily, align=left] {SQL + \texttt{api\_cache}\\+ \texttt{audit\_logs}} (db);
+  \draw[biarr] (api.east) -- ++(0.6,0) |- node[pos=0.76, above=2pt, font=\scriptsize\ttfamily] {REST JSON} (openf1.west);
+  \draw[biarr] (api.east) -- ++(0.6,0) |- node[pos=0.76, below=2pt, font=\scriptsize\ttfamily] {REST JSON} (jolpica.west);
+\end{tikzpicture}%
+}
+\caption{Arquitectura general en capas de la plataforma PitWall y su despliegue en contenedores.}
+\label{fig:arquitectura}
+\end{figure}

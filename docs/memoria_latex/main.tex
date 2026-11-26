@@ -1,0 +1,164 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands,es-lcroman]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{textcomp}
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{upquote}
+\usepackage{etoolbox}
+\usepackage{tikz}
+\usetikzlibrary{babel,positioning,arrows.meta,shapes.geometric,fit,calc}
+\usepackage{pgfgantt}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\/\do-\do_\do.\do:\do,}
+\patchcmd{\l@chapter}{1.5em}{2.2em}{}{}
+\makeatother
+\DeclareRobustCommand{\code}[1]{{\ttfamily\nolinkurl{#1}}}
+
+% Paleta tecnica PitWall adaptada a lectura sobre papel y pantalla
+\definecolor{PitRed}{HTML}{E10600}
+\definecolor{PitDark}{HTML}{121316}
+\definecolor{PitGray}{HTML}{52555C}
+\definecolor{PitBorder}{HTML}{D4D6DC}
+\definecolor{CodeBg}{HTML}{F7F8FA}
+\definecolor{CodeGreen}{HTML}{15803D}
+\definecolor{CodeBlue}{HTML}{1D4ED8}
+
+% Encabezados y pies de pagina
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\textcolor{PitGray}{PITWALL --- Memoria TFG}}
+\fancyhead[R]{\footnotesize\sffamily\textcolor{PitGray}{\leftmark}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\sffamily\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Formato de capitulos y secciones
+\makeatletter
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\sffamily\color{PitDark}}
+  {\color{PitRed}\Large\@chapapp~\thechapter}
+  {10pt}
+  {\Huge}
+\makeatother
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\titleformat*{\section}{\Large\bfseries\raggedright}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{6pt plus 1pt}
+\titleformat*{\subsection}{\large\bfseries\raggedright}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 1pt}{4pt plus 1pt}
+
+% Listados de codigo con soporte UTF-8 para comentarios en espanol
+\lstdefinelanguage{JavaScript}{
+  keywords={const,let,var,async,await,function,return,if,else,for,of,in,try,catch,finally,throw,new,class,extends,require,module,exports,import,from,default,true,false,null,undefined},
+  keywordstyle=\color{CodeBlue}\bfseries,
+  ndkeywords={Promise,Map,Set,Date,Error,Buffer,JSON,Math,Number,String,Array,Object},
+  ndkeywordstyle=\color{PitRed}\bfseries,
+  identifierstyle=\color{PitDark},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{PitGray}\ttfamily\itshape,
+  stringstyle=\color{CodeGreen}\ttfamily,
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+
+\lstset{
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{PitBorder},
+  basicstyle=\footnotesize\ttfamily,
+  breaklines=true,
+  breakatwhitespace=false,
+  upquote=true,
+  numbers=left,
+  numberstyle=\tiny\color{PitGray},
+  numbersep=8pt,
+  xleftmargin=18pt,
+  framexleftmargin=16pt,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+    {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\AtBeginDocument{\renewcommand{\lstlistingname}{Listado}}
+\captionsetup{font=small,labelfont={bf,sf}}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.18}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\emergencystretch=1.5em
+
+\begin{document}
+
+\input{portada}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+\pagenumbering{arabic}
+
+\input{capitulos/01_resumen_abstract}
+\input{capitulos/02_introduccion}
+\input{capitulos/03_estado_del_arte}
+\input{capitulos/04_objetivos_metodologia}
+\input{capitulos/05_analisis_requisitos}
+\input{capitulos/06_diseno_arquitectura}
+\input{capitulos/07_implementacion}
+\input{capitulos/08_pruebas_calidad}
+\input{capitulos/09_despliegue_produccion}
+\input{capitulos/10_planificacion_presupuesto}
+\input{capitulos/11_conclusiones}
+\input{capitulos/12_anexos}
+
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliografía}
+\markboth{Bibliografía}{}
+\bibliographystyle{unsrtnat}
+\bibliography{bibliografia}
+
+\end{document}

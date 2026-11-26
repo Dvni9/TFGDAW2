@@ -1,0 +1,38 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.15cm and 1.5cm,
+  proc/.style={draw=PitDark, line width=0.8pt, fill=CodeBg, rounded corners=2pt, minimum width=2.9cm, minimum height=0.95cm, align=center, font=\scriptsize\sffamily},
+  dec/.style={draw=PitDark, line width=0.8pt, fill=white, diamond, aspect=2.1, inner sep=1pt, align=center, font=\scriptsize\sffamily},
+  outok/.style={draw=CodeGreen, line width=0.9pt, fill=white, rounded corners=2pt, minimum width=3.1cm, minimum height=0.9cm, align=center, font=\scriptsize\sffamily\bfseries},
+  outwarn/.style={draw=PitRed, line width=0.9pt, fill=white, rounded corners=2pt, minimum width=3.1cm, minimum height=0.9cm, align=center, font=\scriptsize\sffamily\bfseries},
+  arr/.style={->, >=Stealth, line width=0.75pt, draw=PitDark}
+]
+  \node[proc] (req) {Petición\\(\texttt{cache\_key}, TTL)};
+  \node[dec, right=of req] (l1) {¿Válido en L1\\(Map)?};
+  \node[dec, below=1.25cm of l1] (l2) {¿Válido en L2\\(\texttt{api\_cache})?};
+  \node[proc, right=1.6cm of l2] (api) {Petición HTTP\\OpenF1 / Jolpica};
+  \node[dec, below=1.25cm of api] (ok) {¿Respuesta\\200 OK?};
+  \node[dec, left=1.6cm of ok] (stale) {¿Existe copia\\caducada?};
+
+  \node[outok, at={(api |- l1)}] (hit) {Devolver dato\\(\texttt{cached: true, stale: false})};
+  \node[outok, right=1.6cm of api] (fresh) {Guardar L1 + L2\\(\texttt{cached: false})};
+  \node[outwarn, below=1.2cm of stale] (staled) {Servir respaldo\\(\texttt{stale: true})};
+  \node[outwarn, right=1.6cm of ok] (err) {Error HTTP 502\\(\texttt{UpstreamError})};
+
+  \draw[arr] (req) -- (l1);
+  \draw[arr] (l1) -- node[above=2pt, font=\scriptsize] {Sí} (hit);
+  \draw[arr] (l1) -- node[left=2pt, font=\scriptsize] {No} (l2);
+  \draw[arr] (l2.north east) -- ++(0.3,0.38) -| node[pos=0.25, above=2pt, font=\scriptsize] {Sí} ([xshift=-0.65cm]hit.south);
+  \draw[arr] (l2) -- node[above=2pt, font=\scriptsize] {No} (api);
+  \draw[arr] (api) -- (ok);
+  \draw[arr] (ok.east) -- ++(0.55,0) |- node[pos=0.25, left=2pt, font=\scriptsize] {Sí} (fresh.west);
+  \draw[arr] (ok) -- node[above=2pt, font=\scriptsize] {Error / 429} (stale);
+  \draw[arr] (stale) -- node[left=2pt, font=\scriptsize] {Sí} (staled);
+  \draw[arr] (stale.south east) |- ([yshift=-0.75cm]ok.south) -| node[pos=0.35, below=2pt, font=\scriptsize] {No} (err.south);
+\end{tikzpicture}%
+}
+\caption{Flujo de decisión del patrón Cache-Aside de dos niveles con respaldo tolerante a fallos.}
+\label{fig:flujo-cache}
+\end{figure}

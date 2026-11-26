@@ -1,0 +1,42 @@
+\begin{figure}[htbp]
+\centering
+\resizebox{0.9\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={draw=PitDark, line width=0.8pt, fill=white, rounded corners=2pt, minimum width=2.5cm, minimum height=0.9cm, align=center, font=\small\sffamily\bfseries},
+  uc/.style={draw=PitGray, line width=0.7pt, fill=CodeBg, ellipse, minimum width=3.9cm, minimum height=0.8cm, align=center, font=\scriptsize\sffamily},
+  sys/.style={draw=PitDark, line width=0.9pt, inner sep=10pt, rounded corners=2pt}
+]
+  \node[actor] (visit) at (-5.8, 1.9) {Visitante};
+  \node[actor] (user) at (-5.8, -0.5) {Usuario\\(USER)};
+  \node[actor] (admin) at (-5.8, -3.1) {Administrador\\(ADMIN)};
+
+  \node[uc] (uc1) at (0, 2.8) {Consultar clasificaciones,\\calendario y evolución};
+  \node[uc] (uc2) at (0, 1.8) {Comparar telemetría H2H\\y exportar CSV / PDF};
+  \node[uc] (uc3) at (0, 0.8) {Registrarse e iniciar sesión\\(JWT + Cookie HttpOnly)};
+  \node[uc] (uc4) at (0, -0.2) {Gestionar Mi Paddock\\(pilotos y escuderías)};
+  \node[uc] (uc5) at (0, -1.2) {Guardar y editar análisis\\de comparativas};
+  \node[uc] (uc6) at (0, -2.2) {Participar en la Porra GP\\y ver historial};
+  \node[uc] (uc7) at (0, -3.2) {Evaluar Porra frente a\\Jolpica-F1};
+  \node[uc] (uc8) at (0, -4.2) {Gestionar cuentas, caché\\y auditoría};
+
+  \node[sys, fit=(uc1)(uc2)(uc3)(uc4)(uc5)(uc6)(uc7)(uc8), label={[font=\small\sffamily\bfseries]above:Sistema PitWall}] {};
+
+  % Herencia entre actores
+  \draw[->, >=Triangle[open], line width=0.8pt] (user.north) -- (visit.south);
+  \draw[->, >=Triangle[open], line width=0.8pt] (admin.north) -- (user.south);
+
+  \draw[line width=0.7pt] (visit.east) -- (uc1.west);
+  \draw[line width=0.7pt] (visit.east) -- (uc2.west);
+  \draw[line width=0.7pt] (visit.east) -- (uc3.west);
+
+  \draw[line width=0.7pt] (user.east) -- (uc4.west);
+  \draw[line width=0.7pt] (user.east) -- (uc5.west);
+  \draw[line width=0.7pt] (user.east) -- (uc6.west);
+
+  \draw[line width=0.7pt] (admin.east) -- (uc7.west);
+  \draw[line width=0.7pt] (admin.east) -- (uc8.west);
+\end{tikzpicture}%
+}
+\caption{Diagrama de casos de uso por perfil de usuario en PitWall.}
+\label{fig:casos-uso}
+\end{figure}
