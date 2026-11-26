@@ -1,0 +1,49 @@
+# Dependencias
+node_modules/
+.pnp
+.pnp.js
+
+# Compilacion y builds
+dist/
+build/
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+*.log
+
+# Base de datos local generada para pruebas
+database/*.sqlite
+database/*.sqlite-journal
+
+# Certificados SSL generados en despliegue
+certbot/
+nginx/ssl/
+nginx/nginx.ssl.conf
+
+# IDEs y SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Documentacion local no publica
+ANTIGRAVITY.MD
+ANTIGRAVITY.md
+Anteproyecto_*.pdf
+Ingenieria_Software/
+
+# Archivos auxiliares de compilacion LaTeX (se conserva main.pdf)
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+docs/memoria_latex/*.out

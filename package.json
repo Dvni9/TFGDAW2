@@ -1,0 +1,18 @@
+{
+  "name": "pitwall",
+  "version": "1.0.0",
+  "description": "PitWall - Plataforma web de telemetría, análisis estadístico y seguimiento de Fórmula 1",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "test:backend": "cd backend && npm test",
+    "build:frontend": "cd frontend && npm run build",
+    "build": "cd backend && npm ci && cd ../frontend && npm ci && npm run build",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:prod:up": "docker compose -f docker-compose.prod.yml up -d --build",
+    "docker:prod:down": "docker compose -f docker-compose.prod.yml down"
+  },
+  "author": "Daniel San Miguel López",
+  "license": "ISC"
+}
