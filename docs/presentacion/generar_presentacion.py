@@ -385,7 +385,7 @@ def build_presentation():
     add_rect(s1, Inches(0.8), Inches(4.8), Inches(0.06), Inches(1.55), fill=C_RED, border=None)
     add_text(s1, Inches(1.1), Inches(5.00), Inches(5.5), Inches(0.35), "Daniel San Miguel López", size=14, color=C_WHITE, bold=True)
     add_text(s1, Inches(1.1), Inches(5.42), Inches(5.5), Inches(0.35), "I.E.S. Julián Marías (Valladolid)", size=12, color=C_GRAY)
-    add_text(s1, Inches(1.1), Inches(5.82), Inches(5.5), Inches(0.35), "Tutor: [NOMBRE DEL TUTOR]", size=12, color=C_GRAY)
+    add_text(s1, Inches(1.1), Inches(5.82), Inches(5.5), Inches(0.35), "Tutor: Víctor Manuel del Pozo Gómez", size=12, color=C_GRAY)
     add_text(s1, Inches(7.2), Inches(5.00), Inches(5.0), Inches(0.35), "Node.js + React + PostgreSQL + Docker", size=11.5, color=C_WHITE, bold=True, font=FONT_MONO, align=PP_ALIGN.RIGHT)
     add_text(s1, Inches(7.2), Inches(5.42), Inches(5.0), Inches(0.35), "OpenF1 + Jolpica-F1", size=11.5, color=C_GRAY, font=FONT_MONO, align=PP_ALIGN.RIGHT)
     add_text(s1, Inches(7.2), Inches(5.82), Inches(5.0), Inches(0.35), "2026 / 2027", size=11.5, color=C_RED, bold=True, font=FONT_MONO, align=PP_ALIGN.RIGHT)
