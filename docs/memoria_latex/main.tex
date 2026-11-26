@@ -28,7 +28,7 @@
 \usetikzlibrary{babel,positioning,arrows.meta,shapes.geometric,fit,calc}
 \usepackage{pgfgantt}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage{xurl}
+\usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
 
 \urlstyle{tt}
@@ -105,8 +105,9 @@
   numbers=left,
   numberstyle=\tiny\color{PitGray},
   numbersep=8pt,
-  xleftmargin=18pt,
+  xleftmargin=20pt,
   framexleftmargin=16pt,
+  xrightmargin=3.5pt,
   showstringspaces=false,
   tabsize=2,
   captionpos=b,
@@ -159,6 +160,9 @@
 \addcontentsline{toc}{chapter}{Bibliografía}
 \markboth{Bibliografía}{}
 \bibliographystyle{unsrtnat}
+\begingroup
+\sloppy
 \bibliography{bibliografia}
+\endgroup
 
 \end{document}

@@ -22,8 +22,8 @@
   \node[sys, fit=(uc1)(uc2)(uc3)(uc4)(uc5)(uc6)(uc7)(uc8), label={[font=\small\sffamily\bfseries]above:Sistema PitWall}] {};
 
   % Herencia entre actores
-  \draw[->, >=Triangle[open], line width=0.8pt] (user.north) -- (visit.south);
-  \draw[->, >=Triangle[open], line width=0.8pt] (admin.north) -- (user.south);
+  \draw[->, >={Triangle[open]}, line width=0.8pt] (user.north) -- (visit.south);
+  \draw[->, >={Triangle[open]}, line width=0.8pt] (admin.north) -- (user.south);
 
   \draw[line width=0.7pt] (visit.east) -- (uc1.west);
   \draw[line width=0.7pt] (visit.east) -- (uc2.west);

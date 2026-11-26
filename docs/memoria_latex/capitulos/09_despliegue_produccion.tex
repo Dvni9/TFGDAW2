@@ -10,12 +10,12 @@ El proyecto separa de forma explícita la configuración de desarrollo local (\c
 \label{tab:contenedores}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.45cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}X @{}}
 \toprule
 \textbf{Servicio} & \textbf{Imagen base} & \textbf{Usuario} & \textbf{Aislamiento y comprobación} \\
 \midrule
 \code{postgres} & \code{postgres:16-alpine} & \code{postgres} & Sin puertos expuestos al exterior; inicializa únicamente \code{schema.sql} (\code{AUTO_SEED=false}); \textit{healthcheck} mediante \code{pg_isready}. \\
-\code{backend} & Multi-stage \code{node:20-alpine} & \code{node} (non-root) & Dependencias de producción mediante \code{npm ci --omit=dev}; \code{no-new-privileges:true}; \textit{healthcheck} HTTP sobre \code{/api/health}. \\
+\code{backend} & Multi-stage \code{node:20-alpine} & \code{node} (non-root) & Dependencias de producción mediante \texttt{npm ci -{}-omit=dev}; \code{no-new-privileges:true}; \textit{healthcheck} HTTP sobre \code{/api/health}. \\
 \code{frontend} & Multi-stage \code{nginx-unprivileged:1.27} & \code{nginx} (UID 101) & Sirve compilado estático desde \code{/usr/share/nginx/html}, escucha en puertos no privilegiados 8080/8443 y expone \code{/healthz}. \\
 \bottomrule
 \end{tabularx}
@@ -26,9 +26,9 @@ El proyecto separa de forma explícita la configuración de desarrollo local (\c
 El proxy inverso definido en \code{nginx/nginx.prod.conf} y \code{nginx/nginx.ssl.conf.template} \cite{nginx_docs} aplica las siguientes medidas de protección y rendimiento:
 
 \begin{itemize}
-  \item Ocultación de versión del servidor (\code{server_tokens off}) y compresión Gzip para texto, JSON, CSS, JavaScript y SVG.
-  \item Caché inmutable de un año (\code{Cache-Control: public, immutable}) para recursos estáticos con huella de compilación bajo \code{/assets/}.
-  \item Cabeceras de seguridad HTTP: \code{X-Frame-Options: DENY}, \code{X-Content-Type-Options: nosniff}, \code{Referrer-Policy: strict-origin-when-cross-origin}, \code{Permissions-Policy} restrictiva y \code{Content-Security-Policy} adaptada a la aplicación React.
+  \item Ocultación de versión del servidor (\code{server_tokens} \texttt{off}) y compresión Gzip para texto, JSON, CSS, JavaScript y SVG.
+  \item Caché inmutable de un año (\texttt{Cache-Control: public, immutable}) para recursos estáticos con huella de compilación bajo \code{/assets/}.
+  \item Cabeceras de seguridad HTTP: \code{X-Frame-Options:} \texttt{DENY}, \code{X-Content-Type-Options:} \texttt{nosniff}, \code{Referrer-Policy:} \code{strict-origin-when-cross-origin}, \code{Permissions-Policy} restrictiva y \code{Content-Security-Policy} adaptada a la aplicación React.
   \item Terminación TLS 1.2/1.3 en la plantilla SSL con redirección permanente HTTP hacia HTTPS y cabecera \texttt{Strict-Transport-Security} (\textit{HSTS}) de un año.
 \end{itemize}
 

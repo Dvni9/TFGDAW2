@@ -44,7 +44,7 @@ La Tabla~\ref{tab:diccionario-datos} describe las siete tablas del modelo relaci
 \begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{7.1cm} @{}}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{4.05cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{6.75cm} @{}}
 \caption{Diccionario de datos completo del esquema relacional de PitWall.} \label{tab:diccionario-datos} \\
 \toprule
 \textbf{Tabla} & \textbf{Claves e índices} & \textbf{Columnas y propósito} \\
@@ -62,7 +62,7 @@ La Tabla~\ref{tab:diccionario-datos} describe las siete tablas del modelo relaci
 \code{comparativas_guardadas} & PK \code{id}; FK \code{usuario_id}; IDX(\code{usuario_id}, \code{temporada}, \code{gp_round}) & \code{titulo}, \code{temporada}, \code{gp_round}, \code{session_key}, \code{driver_1_id}, \code{driver_2_id}, \code{notas_analisis}, \code{created_at}, \code{updated_at}. Guarda análisis H2H reproducibles. \\
 \code{predicciones_podio} & PK \code{id}; FK \code{usuario_id}; UQ(\code{usuario_id}, \code{temporada}, \code{gp_round}); IDX(\code{temporada}, \code{gp_round}) & \code{p1_driver_id}, \code{p2_driver_id}, \code{p3_driver_id}, \code{vuelta_rapida_driver_id}, \code{puntos_obtenidos}, \code{aciertos_exactos}, \code{estado} (\code{PENDIENTE}/\code{EVALUADA}), \code{created_at}, \code{updated_at}. \\
 \code{api_cache} & PK \code{cache_key}; IDX(\code{expires_at}) & \code{cache_key}, \code{payload_json}, \code{expires_at}, \code{updated_at}. Persistencia de respuestas externas para caché L2 y respaldo ante fallos. \\
-\code{audit_logs} & PK \code{id}; FK \code{usuario_id} (\code{SET NULL}); IDX(\code{created_at DESC}, \code{usuario_id}) & \code{usuario_id}, \code{accion}, \code{entidad}, \code{detalle}, \code{ip_origen}, \code{created_at}. Registro inmutable de eventos de seguridad y administración. \\
+\code{audit_logs} & PK \code{id}; FK \code{usuario_id} (\texttt{SET NULL}); IDX(\code{created_at} \texttt{DESC}, \code{usuario_id}) & \code{usuario_id}, \code{accion}, \code{entidad}, \code{detalle}, \code{ip_origen}, \code{created_at}. Registro inmutable de eventos de seguridad y administración. \\
 \end{longtable}
 \endgroup
 
@@ -73,7 +73,7 @@ La API se organiza bajo el prefijo \code{/api}, siguiendo semántica HTTP están
 \begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{} >{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{5.15cm} @{}}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{5.55cm} >{\raggedright\arraybackslash}p{2.05cm} >{\raggedright\arraybackslash}p{4.9cm} @{}}
 \caption{Catálogo completo de endpoints de la API REST de PitWall.} \label{tab:api-endpoints} \\
 \toprule
 \textbf{Método} & \textbf{Ruta (\code{/api/...})} & \textbf{Acceso} & \textbf{Función} \\
@@ -114,7 +114,7 @@ POST & \code{/admin/porra/evaluate} & Rol \code{ADMIN} & Sincronización oficial
 
 \section{Sistema de diseño UI/UX}
 
-La interfaz adopta una estética inspirada en las consolas de muro de boxes y cronometraje oficial de retransmisión. Se descartaron de forma deliberada los degradados llamativos, las sombras difusas pronunciadas y los iconos informales en favor de paneles de fondo carbono (\texttt{\#0B0B0D}) y asfalto (\texttt{\#121316}) separados por bordes técnicos de 1\,px (\texttt{\#262629}), radios mínimos y alineación vertical milimétrica mediante \texttt{JetBrains Mono} con \code{font-variant-numeric: tabular-nums}. La Tabla~\ref{tab:paleta} resume los colores semánticos aplicados.
+La interfaz adopta una estética inspirada en las consolas de muro de boxes y cronometraje oficial de retransmisión. Se descartaron de forma deliberada los degradados llamativos, las sombras difusas pronunciadas y los iconos informales en favor de paneles de fondo carbono (\texttt{\#0B0B0D}) y asfalto (\texttt{\#121316}) separados por bordes técnicos de 1\,px (\texttt{\#262629}), radios mínimos y alineación vertical milimétrica mediante \texttt{JetBrains Mono} con \texttt{font-variant-numeric: tabular-nums}. La Tabla~\ref{tab:paleta} resume los colores semánticos aplicados.
 
 \begin{table}[htbp]
 \centering

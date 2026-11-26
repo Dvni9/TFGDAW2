@@ -23,7 +23,7 @@ function translateForSqlite(text, params) {
 
 \section{Motor de caché persistente y tolerancia a fallos}
 
-La Figura~\ref{fig:flujo-cache} representa la estrategia \textit{Cache-Aside} en dos niveles implementada en \code{backend/src/services/cacheService.js}. Toda petición externa pasa por \code{getOrFetch(key, ttlSeconds, fetcher)}: primero consulta el nivel L1 en memoria (limitado a 500 entradas para acotar el consumo RAM) y, en segundo lugar, la tabla \code{api_cache} (L2). Además, un mapa de peticiones en curso (\texttt{inflight}) deduplica llamadas concurrentes sobre la misma clave.
+La Figura~\ref{fig:flujo-cache} representa la estrategia \textit{Cache-Aside} en dos niveles implementada en \code{backend/src/services/cacheService.js}. Toda petición externa pasa por \code{getOrFetch(key,} \code{ttlSeconds,} \code{fetcher)}: primero consulta el nivel L1 en memoria (limitado a 500 entradas para acotar el consumo RAM) y, en segundo lugar, la tabla \code{api_cache} (L2). Además, un mapa de peticiones en curso (\texttt{inflight}) deduplica llamadas concurrentes sobre la misma clave.
 
 \input{figuras/flujo_cache}
 
@@ -102,7 +102,7 @@ async function resolveUser(req) {
 
 \section{Motor de la Porra y exportación de informes}
 
-La lógica de puntuación y cierre de la porra está aislada en \code{backend/src/services/porraScoringService.js} mediante funciones puras deterministas (Listado~\ref{lst:porra-scoring}). Un pronóstico solo se acepta antes del inicio de la primera clasificación oficial del fin de semana (o 24 horas antes de la carrera si el calendario no publica hora de clasificación) y nunca puede modificarse una vez marcado como \texttt{EVALUADA}. Cuando el administrador ejecuta \code{POST /api/admin/porra/evaluate}, el controlador purga la caché de resultados de esa ronda, obtiene el podio oficial y la vuelta rápida desde Jolpica-F1 y actualiza todas las predicciones pendientes dentro de una transacción atómica.
+La lógica de puntuación y cierre de la porra está aislada en \code{backend/src/services/porraScoringService.js} mediante funciones puras deterministas (Listado~\ref{lst:porra-scoring}). Un pronóstico solo se acepta antes del inicio de la primera clasificación oficial del fin de semana (o 24 horas antes de la carrera si el calendario no publica hora de clasificación) y nunca puede modificarse una vez marcado como \texttt{EVALUADA}. Cuando el administrador ejecuta \texttt{POST} \code{/api/admin/porra/evaluate}, el controlador purga la caché de resultados de esa ronda, obtiene el podio oficial y la vuelta rápida desde Jolpica-F1 y actualiza todas las predicciones pendientes dentro de una transacción atómica.
 
 \begin{lstlisting}[language=JavaScript, caption={Cálculo determinista de puntos de la porra en \texttt{porraScoringService.js}.}, label={lst:porra-scoring}]
 function calculatePredictionScore(prediction, official) {
